@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.pyc
+.idea/
+_to_delete/
+
+# gerados / dados pessoais
+data/cache/
+data/esco/
+data/catalog/*.json
+output/*
+!output/.gitkeep
+input/curriculo/*
+!input/curriculo/.gitkeep
+input/*.csv
+!input/exemplo_vagas.csv
+
+# builds
+dist/
+build/
+*.egg-info/

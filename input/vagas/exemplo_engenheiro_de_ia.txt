@@ -1,0 +1,11 @@
+Engenheiro de IA
+
+Responsabilidades:
+- Desenvolver APIs REST em Python para servir modelos
+- Modelar e consultar bancos de dados relacionais com SQL
+- Trabalhar em equipe e comunicar resultados a áreas de negócio
+
+Requisitos:
+- Python, SQL, Java
+- Docker e Git
+- Inglês avançado

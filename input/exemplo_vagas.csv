@@ -1,0 +1,7 @@
+id_vaga;descricao_cargo_vaga;descricao_nivel_cargo;descricao_vaga
+1001;Desenvolvedor de Software;Sênior;"<p><b>Requisitos</b></p><ul><li>Experiência com Python e Java</li><li>Conhecimento de SQL</li><li>Desenvolver APIs REST</li></ul>"
+1002;Analista de Dados;Pleno;"Análise de dados com Python e SQL. Construção de relatórios para áreas de negócio."
+1003;Estagiário de Marketing;Estagiário;"Apoiar a equipe na criação de campanhas e redes sociais."
+1004;Gerente de Projetos;Gerente;"Gerir equipes e projetos de tecnologia; interface com diretoria."
+1005;Programador de Software;Júnior;"Python, SQL e Git. Vivência com metodologias ágeis."
+1006;Coordenador de Operações;Coordenador;
