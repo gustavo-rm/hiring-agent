@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from esco_skills.relatorios import explicacoes as E
 from esco_skills.relatorios.html import img_tag
 
 CSS = """
@@ -54,39 +55,41 @@ def montar(ctx: dict) -> str:
              ("descrição utilizável", f"{q['pct_descricao_util']:.0%}"),
              ("colunas selecionadas", f"{int((sel['decisao'] == 'selecionada').sum())} de {len(sel)}")]
 
-    h = [f"<!doctype html><html lang='pt-br'><head><meta charset='utf-8'><title>Análise da tabela de vagas</title><style>{CSS}</style></head><body>",
+    h = [f"<!doctype html><html lang='pt-br'><head><meta charset='utf-8'><title>Análise da tabela de vagas</title><style>{CSS}{E.CSS_EXPLICACAO}</style></head><body>",
          "<h1>Análise da tabela de vagas</h1>", f"<p class='sub'>Arquivo: {html.escape(str(ctx['arquivo']))} · gerado em {ctx['gerado_em']}</p>",
          _cards(cards), "<h2>1. Alertas e recomendações</h2>"]
     h += [f"<div class='alerta'>{html.escape(a)}</div>" for a in alertas] or ["<div class='ok'>Nenhum alerta.</div>"]
 
     h += ["<h2>2. Estrutura da tabela (o que é uma linha?)</h2>"]
     h += [f"<p>{html.escape(m)}</p>" for m in g.get("diagnostico", [])]
-    h += [_img(graf.get("grao"))]
+    h += [_img(graf.get("grao")), E.bloco(E.PERFIL_GRAFICOS["grao"]) if graf.get("grao") else ""]
     if g:
         itens = pd.DataFrame([{"medida": k, "valor": v} for k, v in g.items() if not k.startswith("_") and k != "diagnostico"
                               and not isinstance(v, (dict, list))])
-        h += [_tab(itens, 40)]
+        h += [E.bloco(E.PERFIL_TABELAS["grao"]), _tab(itens, 40)]
 
     h += ["<h2>3. Seleção de colunas</h2>", "<p>Cada coluna do schema recebeu uma decisão (catálogo + perfil dos dados). "
           "Pessoais (<code>pii_excluida</code>) nunca são gravadas nos arquivos de saída.</p>",
+          E.bloco(E.PERFIL_TABELAS["decisoes"]),
           _tab(sel["decisao"].value_counts().rename_axis("decisao").reset_index(name="colunas")),
-          _img(graf.get("completude")), "<h3>Selecionadas</h3>",
+          _img(graf.get("completude")), E.bloco(E.PERFIL_GRAFICOS["completude"]) if graf.get("completude") else "", "<h3>Selecionadas</h3>", E.bloco(E.PERFIL_TABELAS["selecionadas"]),
           _tab(sel[sel["decisao"].isin(["selecionada", "rebaixada"])][
               ["coluna", "uso", "prioridade", "decisao", "pct_nulo", "pct_nulo_base", "n_distintos", "alerta", "motivo_catalogo"]], 80)]
 
-    h += ["<h2>4. Qualidade do texto</h2>", _img(graf.get("qualidade")),
-          "<h3>Título/cargo: qual coluna usar no casamento com ocupação ESCO?</h3>", _tab(ctx["titulos"]),
+    h += ["<h2>4. Qualidade do texto</h2>", _img(graf.get("qualidade")), E.bloco(E.PERFIL_GRAFICOS["qualidade"]) if graf.get("qualidade") else "",
+          "<h3>Título/cargo: qual coluna usar no casamento com ocupação ESCO?</h3>", E.bloco(E.PERFIL_TABELAS["titulos"]), _tab(ctx["titulos"]),
           f"<p><b>Recomendação:</b> <code>--col-cargo {html.escape(ctx['col_titulo'])}</code> ({html.escape(ctx['col_titulo_motivo'])}).</p>",
-          "<h3>Descrições repetidas</h3>", _tab(ctx["repetidas"], 10), "<h3>Níveis não reconhecidos</h3>", _tab(ctx["niveis_nao_rec"], 15)]
+          "<h3>Descrições repetidas</h3>", E.bloco(E.PERFIL_TABELAS["repetidas"]), _tab(ctx["repetidas"], 10), "<h3>Níveis não reconhecidos</h3>", E.bloco(E.PERFIL_TABELAS["niveis"]), _tab(ctx["niveis_nao_rec"], 15)]
 
-    h += ["<h2>5. Funil até o cruzamento</h2>", _img(graf.get("funil")), _tab(funil)]
+    h += ["<h2>5. Funil até o cruzamento</h2>", _img(graf.get("funil")), E.bloco(E.PERFIL_GRAFICOS["funil"]) if graf.get("funil") else "", E.bloco(E.PERFIL_TABELAS["funil"]), _tab(funil)]
 
     h += ["<h2>6. Panorama das vagas</h2>"]
     for k in ("nivel", "vagas_mes", "status", "titulos", "area", "uf", "descricao", "tempo", "remuneracao"):
-        h.append(_img(graf.get(k)))
+        if graf.get(k):
+            h += [_img(graf.get(k)), E.bloco(E.PERFIL_GRAFICOS[k])]
 
-    h += ["<h2>7. Consistência e redundância</h2>", _tab(ctx["consistencia"]),
-          "<h3>Colunas selecionadas que repetem informação</h3>", _tab(ctx["redundancias"], 40)]
+    h += ["<h2>7. Consistência e redundância</h2>", E.bloco(E.PERFIL_TABELAS["consistencia"]), _tab(ctx["consistencia"]),
+          "<h3>Colunas selecionadas que repetem informação</h3>", E.bloco(E.PERFIL_TABELAS["redundancias"]), _tab(ctx["redundancias"], 40)]
 
     h += ["<h2>8. Próximo passo: cruzar com a ESCO</h2>", "<p>A base limpa está em <code>vagas_para_cruzamento.csv</code>:</p>",
           f"<pre>{html.escape(ctx['comando_proximo'])}</pre>", "<h2>Outras tabelas</h2>",

@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from esco_skills.relatorios import explicacoes as E
 from esco_skills.relatorios.html import png_base64
 
 from . import config as C
@@ -96,7 +97,7 @@ def gerar(R, cfg: C.Config) -> Path:
     pasta = Path(cfg.saida)
     meta = R["meta"]
     p = ["<!doctype html><html lang='pt-BR'><head><meta charset='utf-8'><title>Análise avançada das vagas</title>"
-         f"<style>{CSS}</style></head><body><main>",
+         f"<style>{CSS}{E.CSS_EXPLICACAO}</style></head><body><main>",
          "<h1>Análise avançada das vagas</h1>",
          f"<p class='sub'>{meta.get('vagas', 0):,} vagas únicas a partir de {meta.get('linhas_lidas', 0):,} linhas · corte em {meta.get('data_obs', '?')} · "
          f"arquivo: {html.escape(Path(str(meta.get('arquivo', ''))).name)}</p>".replace(",", ".")]
@@ -113,9 +114,10 @@ def gerar(R, cfg: C.Config) -> Path:
             continue
         p.append(f"<h2>{sec}</h2>")
         for arq, titulo, _, leitura in grafs:
-            p.append(f"<div class='fig'><img alt='{html.escape(titulo)}' src='data:image/png;base64,{_img(pasta, arq)}'><p>{html.escape(leitura)}</p></div>")
+            p.append(f"<div class='fig'><img alt='{html.escape(titulo)}' src='data:image/png;base64,{_img(pasta, arq)}'><p>{html.escape(leitura)}</p>{E.do_grafico_analise(arq)}</div>")
         for _, nome, leg, n in tabs:
-            p.append(_tabela(R["tabelas"][nome], n, leg))
+            p.append(f"<h3>{html.escape(leg)}</h3>" + E.bloco(E.ANALISE_TABELAS.get(nome)))
+            p.append(_tabela(R["tabelas"][nome], n, "Tabela"))
     p.append("<h2>Como ler</h2>" + "".join(f"<details><summary>{html.escape(t)}</summary><p>{html.escape(d)}</p></details>" for t, d in GLOSSARIO))
     p.append("<h2>Limites desta análise</h2><ul>"
              "<li>Associação não é causa: as regras e os V mostram o que anda junto na base, não o motivo.</li>"
