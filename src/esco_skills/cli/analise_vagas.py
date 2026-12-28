@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 from esco_skills.core.output import utf8_stdout
+from esco_skills.vagas.escopo import Escopo
 from esco_skills.core.paths import OUTPUT_DIR
 from esco_skills.vagas.analise import config as C
 from esco_skills.vagas.analise import demo, pipeline, relatorio
@@ -39,6 +40,7 @@ def main(argv=None) -> int:
     ap.add_argument("--sem-xlsx", action="store_true", help="não gera tabelas.xlsx")
     ap.add_argument("--n-demo", type=int, default=4000, help="vagas do --demo (padrão 4000)")
     ap.add_argument("--semente", type=int, default=11, help="semente do --demo")
+    ap.add_argument("--sem-escopo", action="store_true", help="analisa todas as vagas, sem os filtros do estudo")
     a = ap.parse_args(argv)
     if not a.arquivo and not a.demo:
         if not ARQUIVO_PADRAO.exists():
@@ -46,7 +48,7 @@ def main(argv=None) -> int:
         a.arquivo = str(ARQUIVO_PADRAO)
     cfg = C.Config(arquivo=Path(a.arquivo) if a.arquivo else None, saida=Path(a.saida), sep=a.sep, encoding=a.encoding, nrows=a.nrows,
                    bloco=a.bloco, min_n=a.min_n, top_categorias=a.top_cat, min_palavras=a.min_palavras, data_obs=a.data_obs,
-                   sem_texto=a.sem_texto, sem_xlsx=a.sem_xlsx, demo=a.demo, n_demo=a.n_demo, semente=a.semente)
+                   sem_texto=a.sem_texto, sem_xlsx=a.sem_xlsx, demo=a.demo, escopo=None if a.demo or a.sem_escopo else Escopo(), n_demo=a.n_demo, semente=a.semente)
     df_demo = None
     if a.demo:
         df_demo, _ = demo.gerar(a.n_demo, a.semente)

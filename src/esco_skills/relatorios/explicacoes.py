@@ -7,6 +7,7 @@ from __future__ import annotations
 import html
 
 CSS_EXPLICACAO = """
+.colunas{font-size:12.5px;color:#555;margin:4px 0 16px}.colunas code{background:#f0f2f5;padding:0 4px;border-radius:3px}
 .explica{background:#f7f9fc;border:1px solid #e3e8f0;border-radius:6px;padding:8px 14px;margin:8px 0 18px;font-size:13.5px;color:#333}
 .explica p{margin:4px 0;color:#333}.explica b{color:#1757ac}
 """
@@ -24,7 +25,7 @@ PERFIL_GRAFICOS: dict[str, tuple[str, str, str]] = {
         "Cada barra é uma coluna; as menos preenchidas ficam no topo. Azul é coluna essencial e cinza é recomendada.",
         "Uma coluna essencial pouco preenchida limita o cruzamento. Antes de usar uma coluna como filtro, veja quantas vagas ficariam de fora."),
     "funil": (
-        "Quantas vagas sobram depois de cada filtro até chegar às aptas ao cruzamento com a ESCO.",
+        "Quantas vagas sobram depois de cada filtro até chegar às aptas à extração de skills.",
         "Cada barra aplica um filtro a mais sobre a anterior: não cancelada, não confidencial, com título, descrição utilizável e em português. "
         "O percentual é sempre sobre o total inicial.",
         "A maior queda entre duas barras mostra onde vale investir. Como os filtros são em sequência, a perda atribuída a cada um depende da ordem."),
@@ -43,7 +44,7 @@ PERFIL_GRAFICOS: dict[str, tuple[str, str, str]] = {
     "titulos": (
         "Os títulos de vaga que mais se repetem.",
         "Os 20 valores mais frequentes de nome_titulo_vaga, com quantidade e percentual.",
-        "Variações de grafia e de nível do mesmo cargo aparecem separadas. Títulos genéricos tendem a casar mal com ocupações da ESCO."),
+        "Variações de grafia e de nível do mesmo cargo aparecem separadas. Títulos genéricos tendem a ser difíceis de classificar."),
     "area": (
         "Quais áreas executivas concentram as vagas.",
         "Uma barra por área, da maior para a menor, limitada às 15 primeiras.",
@@ -87,7 +88,7 @@ PERFIL_TABELAS: dict[str, tuple[str, str, str]] = {
         "(0,25 significa 25% vazio); n_distintos é a variedade de valores.",
         "Leia a coluna alerta. Rebaixada significa que o dado real não sustentou o papel previsto no catálogo."),
     "titulos": (
-        "A comparação entre as colunas que podem servir de título no casamento com ocupações da ESCO.",
+        "A comparação entre as colunas que podem servir de título para identificar o cargo.",
         "preenchimento é a fração de vagas com valor; distintos e pct_distintos indicam especificidade; tamanho_medio é em caracteres; "
         "pct_com_termo_de_nivel mostra quantos trazem júnior, pleno e similares.",
         "A melhor coluna é bem preenchida e específica sem ser única por vaga. A recomendação abaixo da tabela segue essa lógica."),
@@ -174,7 +175,7 @@ ANALISE_GRAFICOS: dict[str, tuple[str, str, str]] = {
     "13b_pareto_cargos": (
         "Quanto das vagas é coberto pelos cargos mais frequentes (sem o nível no nome).",
         "Indo para a direita somam-se cargos, do mais comum ao menos comum; os pontos marcam quantos cargos cobrem 50% e 80% das vagas.",
-        "Curva que sobe rápido significa que mapear poucos cargos para ocupações ESCO já cobre grande parte das vagas."),
+        "Curva que sobe rápido significa que tratar poucos cargos já cobre grande parte das vagas."),
     "14_prevalencia_skills": (
         "Em que percentual das descrições de cada nível cada skill ou requisito é citado.",
         "Linhas são termos, colunas são níveis e a última é o total; quanto mais escura a célula, mais citado.",
@@ -253,7 +254,7 @@ ANALISE_TABELAS: dict[str, tuple[str, str, str]] = {
     "skills_geral": (
         "Os termos do léxico mais citados no conjunto das descrições.",
         "categoria, termo, geral (fração das descrições úteis) e vagas_geral (quantidade).",
-        "Ausência na lista pode significar termo fora do léxico. Compare com o vocabulário ESCO antes de usar."),
+        "Ausência na lista pode significar termo fora do léxico. Compare com as skills extraídas pelo LLM antes de usar."),
     "experiencia_formacao_por_nivel": (
         "Os requisitos de experiência e formação por nível.",
         "pct_cita_anos, anos no percentil 25, mediana e 75, e as colunas exige_* com a fração que menciona cada formação.",
@@ -285,7 +286,7 @@ ANALISE_TABELAS: dict[str, tuple[str, str, str]] = {
     "concentracao_cargo_base": (
         "Os cargos mais frequentes, sem o nível no nome.",
         "posicao no ranking, vagas, pct e pct_acumulado (frações).",
-        "Use como fila de prioridade para mapear ocupações ESCO manualmente."),
+        "Use como fila de prioridade para revisar cargos manualmente."),
 }
 
 

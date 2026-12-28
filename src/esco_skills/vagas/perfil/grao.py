@@ -1,7 +1,7 @@
 """Grão da tabela (o que significa UMA linha) e redução para UMA linha por vaga.
 
 A tabela tem data_referencia/anomesdia (snapshots) e id_candidato (pretendentes), então a mesma
-vaga provavelmente aparece em várias linhas. Se isso não for tratado, o cruzamento com a ESCO conta
+vaga provavelmente aparece em várias linhas. Se isso não for tratado, a extração de skills conta
 a mesma vaga várias vezes. Aqui medimos o grão e depois ficamos com o snapshot mais recente de cada vaga.
 """
 from __future__ import annotations

@@ -63,6 +63,9 @@ def executar(cfg: C.Config, df_demo: pd.DataFrame | None = None) -> Resultado:
     base, meta = carga.ler_base(cfg)
     if cfg.demo and df_demo is not None:
         Path(cfg.arquivo).unlink(missing_ok=True)
+    for nome, t in meta.pop("escopo_tabelas", {}).items():
+        R.tabela(nome, t)
+    R["alertas"].extend(meta.pop("escopo_avisos", []))
     R["meta"] = meta
     cfg.log(f"      {meta['linhas_lidas']:,} linhas -> {meta['vagas']:,} vagas".replace(",", "."))
     derivadas = {"nivel_normalizado", "n_palavras_descricao", "idioma_descricao", "flag_cancelada", "flag_confidencial", "n_snapshots"}
@@ -238,7 +241,7 @@ def _graficos(R, cfg, df, graf, fluxo, curvas_geral, cs_nivel, cs_area, coorte, 
         g("Qualidade", "Faixa salarial por nível", "Deve crescer com o nível; inversões indicam dado suspeito.", G.g_salario, df, graf)
     for col, ch in conc.items():
         if col == "cargo_base":
-            g("Cargos", "Concentração dos cargos", "Poucos cargos concentram a maior parte das vagas? Afeta o esforço de mapear ocupações ESCO.", G.g_pareto, ch, "cargos (sem nível)", "13b_pareto_cargos.png", graf)
+            g("Cargos", "Concentração dos cargos", "Poucos cargos concentram a maior parte das vagas? Afeta o esforço de revisar cargos.", G.g_pareto, ch, "cargos (sem nível)", "13b_pareto_cargos.png", graf)
     if T.get("prev_nivel") is not None and len(T["prev_nivel"]):
         g("Texto", "Skills por nível", "Skills e requisitos citados, por nível.", G.g_prevalencia, T["prev_nivel"], graf)
     if T.get("prev_area") is not None and len(T["prev_area"]):

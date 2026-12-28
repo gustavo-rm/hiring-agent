@@ -27,7 +27,7 @@ _LEVELS: list[tuple[str, re.Pattern]] = [
 LEVEL_ORDER = ["estagiario", "trainee", "junior", "pleno", "senior", "especialista", "lider",
                "coordenador", "gerente", "superintendente", "diretor", "outro", "nao_informado"]
 
-# palavras de nível que atrapalham o casamento do título com a ocupação ESCO
+# palavras de nível que atrapalham a comparação entre títulos de cargo
 _LEVEL_WORDS = {
     "estagiario", "estagiaria", "estagio", "trainee", "aprendiz", "junior", "jr", "jnr", "pleno", "pl",
     "senior", "sr", "snr", "i", "ii", "iii", "iv", "v", "vi", "nivel", "intern", "mid", "middle",

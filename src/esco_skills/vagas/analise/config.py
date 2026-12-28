@@ -23,13 +23,13 @@ COLUNAS_SIM_NAO = ["itau_vaga_efetiva", "recrutamento_externo", "efetivos", "con
 
 # ---- segmentos usados nos indicadores e nas associações (só entram se existirem na base)
 SEGMENTOS = [
-    "nivel_normalizado", "area_executiva_vaga", "descricao_agrupamento_executivo_departamento", "nome_comunidade",
+    "carreira", "nivel_normalizado", "area_executiva_vaga", "descricao_agrupamento_executivo_departamento", "nome_comunidade",
     "nome_papel_comunidade", "estado", "regiao_brasil", "polo_vaga", "nome_modelo_recrutamento", "tipo_origem_vaga",
     "nome_tipo_vaga_hub", "origem_registro", "recrutamento_externo", "itau_vaga_efetiva", "complexidade_categoria",
     "flag_vaga_pcd", "flag_vaga_afirmativa", "trimestre_criacao",
 ]
 CATEGORICAS_ASSOCIACAO = [
-    "nivel_normalizado", "area_executiva_vaga", "descricao_agrupamento_executivo_departamento", "nome_comunidade",
+    "carreira", "nivel_normalizado", "area_executiva_vaga", "descricao_agrupamento_executivo_departamento", "nome_comunidade",
     "nome_squad_comunidade", "nome_papel_comunidade", "estado", "regiao_brasil", "polo_vaga", "origem_registro",
     "nome_modelo_recrutamento", "tipo_origem_vaga", "nome_tipo_vaga_hub", "recrutamento_externo", "itau_vaga_efetiva",
     "complexidade_categoria", "flag_vaga_pcd", "flag_vaga_afirmativa", "confidencial", "status_sla_selecao",
@@ -57,6 +57,7 @@ class Config:
     n_demo: int = 4000
     semente: int = 11
     silencioso: bool = False
+    escopo: object | None = None    # vagas.escopo.Escopo; None = todas as vagas
     avisos: list = field(default_factory=list)
 
     def log(self, msg: str) -> None:

@@ -9,6 +9,7 @@ import pandas as pd
 from esco_skills.core.documents import clean_text
 from esco_skills.core.niveis import level_sort_key, strip_level_terms
 from esco_skills.core.texto import normalize
+from esco_skills.vagas import escopo as escopo_mod
 from esco_skills.vagas.catalogo import ler_schema, tipo_base
 from esco_skills.vagas.leitura import detectar_formato, ler_cabecalho
 from esco_skills.vagas.perfil import grao, qualidade
@@ -22,6 +23,8 @@ def ler_base(cfg: C.Config) -> tuple[pd.DataFrame, dict]:
     fmt = detectar_formato(p, cfg.sep, cfg.encoding)
     cab = ler_cabecalho(p, fmt)
     usar = [c for c in C.COLUNAS_USADAS if c in cab]
+    if cfg.escopo:
+        usar = list(dict.fromkeys([*usar, *[c for c in escopo_mod.COLUNAS_NECESSARIAS if c in cab]]))
     if C.CHAVE not in usar:
         raise ValueError(f"Coluna-chave '{C.CHAVE}' não existe no arquivo. Colunas encontradas: {cab[:20]}...")
     tipos = {r["nome"]: tipo_base(r["tipo"]) for r in ler_schema()}
@@ -30,6 +33,11 @@ def ler_base(cfg: C.Config) -> tuple[pd.DataFrame, dict]:
     prog = lambda n: cfg.log(f"      lidas {n:,} linhas".replace(",", "."))
     base, resumo = grao.construir_base(p, fmt, usar, tipos, C.CHAVE, cfg.bloco, cfg.nrows, prog)
     meta["linhas_lidas"], meta["vagas"] = resumo["linhas_lidas"], resumo["vagas"]
+    if cfg.escopo:
+        base, meta["escopo_tabelas"], meta["escopo_avisos"] = escopo_mod.aplicar(base, cfg.escopo)
+        meta["vagas"] = len(base)
+        if base.empty:
+            raise ValueError(f"Nenhuma vaga no escopo: {meta['escopo_tabelas']['escopo_funil'].to_dict('records')}")
     return base, meta
 
 

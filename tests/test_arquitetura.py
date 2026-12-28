@@ -9,11 +9,10 @@ SRC = Path(__file__).resolve().parents[1] / "src" / "esco_skills"
 # camada -> camadas que ela PODE importar (além de si mesma e da stdlib/terceiros)
 PERMITIDO = {
     "core": set(),
-    "esco": {"core"},
+    "llm": {"core"},
     "vagas": {"core", "relatorios"},
     "relatorios": {"core"},
-    "matching": {"core", "esco"},
-    "cli": {"core", "esco", "vagas", "matching", "relatorios"},
+    "cli": {"core", "llm", "vagas", "relatorios"},
 }
 
 
@@ -41,4 +40,4 @@ def test_camadas_respeitam_as_dependencias():
 
 def test_nao_ha_modulos_soltos_nem_pacotes_antigos():
     topo = {p.name for p in SRC.iterdir() if not p.name.startswith("__")}
-    assert topo == {"core", "esco", "matching", "vagas", "relatorios", "cli"}, topo
+    assert topo == {"core", "llm", "vagas", "relatorios", "cli"}, topo

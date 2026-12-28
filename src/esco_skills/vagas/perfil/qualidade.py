@@ -1,4 +1,4 @@
-"""Qualidade e prontidão da base (1 linha por vaga) para o cruzamento com ESCO/currículo."""
+"""Qualidade e prontidão da base (1 linha por vaga) para a extração de skills."""
 from __future__ import annotations
 
 import re
@@ -62,7 +62,7 @@ def enriquecer(base: pd.DataFrame, min_palavras: int = 15) -> pd.DataFrame:
     df["flag_cancelada"] = _col(df, "data_cancelamento").notna() | status.str.contains("cancel", na=False)
     df["flag_confidencial"] = eh_sim(_col(df, "confidencial"))
     df["tem_titulo"] = _col(df, COL_TITULO).notna() | _col(df, COL_CARGO).notna()
-    df["idioma_ok"] = df["idioma_descricao"].isin(["pt", "indef"])
+    df["idioma_ok"] = df["idioma_descricao"].isin(["pt", "en", "es", "indef"])    # o LLM lê os três
     df["apta_cruzamento"] = (~df["flag_cancelada"] & ~df["flag_confidencial"] & df["tem_titulo"]
                              & df["descricao_util"] & df["idioma_ok"])
     return df
@@ -75,7 +75,7 @@ def funil(df: pd.DataFrame) -> pd.DataFrame:
         ("Não confidenciais", ~df["flag_confidencial"]),
         ("Com título/cargo", df["tem_titulo"]),
         ("Descrição utilizável", df["descricao_util"]),
-        ("Descrição em português", df["idioma_ok"]),
+        ("Descrição em pt, en ou es", df["idioma_ok"]),
     ]
     mask, linhas, anterior = pd.Series(True, index=df.index), [], len(df)
     for nome, m in etapas:
@@ -138,7 +138,7 @@ def comparar_titulos(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def recomendar_coluna_titulo(cmp: pd.DataFrame) -> tuple[str, str]:
-    """Qual coluna usar como título no casamento com ocupação ESCO (--col-cargo)."""
+    """Qual coluna usar como título para identificar o cargo."""
     c = cmp.set_index("coluna")
     if COL_TITULO not in c.index:
         return COL_CARGO, "só existe descricao_cargo_vaga"

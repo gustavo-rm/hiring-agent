@@ -1,12 +1,12 @@
 [project]
 name = "itau-gabarito"
 version = "0.1.0"
-description = "Mapeia skills de vagas e cruza currículo com ocupações ESCO"
+description = "Análise de vagas e extração de skills por LLM"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-    "requests>=2.34.2",
-    "urllib3>=2.8.1",
+    "matplotlib>=3.11.2",
+    "pandas>=3.1.2",
 ]
 
 [project.optional-dependencies]
@@ -18,11 +18,7 @@ parquet = ["pyarrow>=17"]     # só se a tabela de vagas vier em .parquet
 dev = ["pytest>=8.0"]
 
 [project.scripts]
-esco-diagnostico = "esco_skills.cli.diagnostico:main"
-esco-catalogo = "esco_skills.cli.catalogo:main"
-esco-vagas = "esco_skills.cli.vagas:main"
-esco-vagas-csv = "esco_skills.cli.vagas_csv:main"
-esco-curriculo = "esco_skills.cli.curriculo:main"
+vagas-skills = "esco_skills.cli.skills_vagas:main"       # skills das vagas do escopo via LLM
 esco-perfil-vagas = "esco_skills.cli.perfil_vagas:main"      # 1ª análise: perfil das 144 colunas, seleção, base limpa
 esco-analise-vagas = "esco_skills.cli.analise_vagas:main"    # análise avançada: indicadores, tempo, associações, texto
 

@@ -248,7 +248,7 @@ def g_qualidade_descricao(m: dict, pasta: Path):
     ]
     itens.sort(key=lambda t: -t[1])
     return _barras_h(pasta, "13_qualidade_descricao.png", [i[0] for i in itens], np.array([i[1] * n for i in itens]),
-                     "Características das descrições que exigem tratamento", f"% das {_fmt(n)} vagas; HTML é limpo automaticamente pelo esco-vagas-csv",
+                     "Características das descrições que exigem tratamento", f"% das {_fmt(n)} vagas; HTML é limpo automaticamente antes da extração",
                      pct=np.array([i[1] for i in itens]))
 
 

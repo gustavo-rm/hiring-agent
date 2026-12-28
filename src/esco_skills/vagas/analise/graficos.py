@@ -237,17 +237,24 @@ def g_desfecho_rank(ranks: dict, pastas, pasta):
     return _salvar(fig, pasta, "10_associacao_desfechos.png")
 
 
-def g_lift(cat: pd.DataFrame, nome: str, base: float, nome_arq: str, pasta, top=10):
-    if cat is None or cat.empty:
-        return None
+def selecionar_lift(cat: pd.DataFrame, base: float, top: int = 10) -> pd.DataFrame:
+    """Categorias que aparecem no gráfico de lift."""
     sig = cat[cat["significativo"]].copy()
     if sig.empty:
-        return None
+        return sig
     sig["efeito"] = (sig["taxa"] - base).abs() * np.sqrt(sig["n"])
     sig = sig.sort_values("efeito", ascending=False).head(top * 2)
     alt = sig[sig["taxa"] > base].head(top // 2 + 1)
     bai = sig[sig["taxa"] < base].head(top // 2 + 1)
-    s = pd.concat([alt, bai]).sort_values("taxa").reset_index(drop=True)
+    return pd.concat([alt, bai]).sort_values("taxa").reset_index(drop=True)
+
+
+def g_lift(cat: pd.DataFrame, nome: str, base: float, nome_arq: str, pasta, top=10):
+    if cat is None or cat.empty:
+        return None
+    s = selecionar_lift(cat, base, top)
+    if s.empty:
+        return None
     fig, ax = _fig(10.5, 0.43 * len(s) + 2.3, f"Categorias que mais mudam a taxa de '{nome.replace('_', ' ')}'", "só diferenças estatisticamente significativas (IC 95% de Wilson fora da taxa geral); linha tracejada = taxa geral")
     y = np.arange(len(s))
     ax.hlines(y, s["ic95_baixo"], s["ic95_alto"], color=CINZA, lw=2)

@@ -6,9 +6,11 @@ from pathlib import Path
 
 import pandas as pd
 
+from esco_skills.relatorios import colunas as K
 from esco_skills.relatorios import explicacoes as E
 from esco_skills.relatorios.html import png_base64
 
+from . import colunas_usadas
 from . import config as C
 
 CSS = """
@@ -101,7 +103,11 @@ def gerar(R, cfg: C.Config) -> Path:
          "<h1>Análise avançada das vagas</h1>",
          f"<p class='sub'>{meta.get('vagas', 0):,} vagas únicas a partir de {meta.get('linhas_lidas', 0):,} linhas · corte em {meta.get('data_obs', '?')} · "
          f"arquivo: {html.escape(Path(str(meta.get('arquivo', ''))).name)}</p>".replace(",", ".")]
+    colunas = colunas_usadas.Colunas(R, cfg)
     p.append(_cards(R["kpis"]))
+    p.append(colunas.indicadores())
+    if cfg.escopo:
+        p.append(K.ESCOPO)
     if R["alertas"]:
         p.append("<h2>Atenção</h2>" + "".join(f"<div class='alerta'>{html.escape(a)}</div>" for a in R["alertas"]))
     if R["achados"]:
@@ -114,10 +120,13 @@ def gerar(R, cfg: C.Config) -> Path:
             continue
         p.append(f"<h2>{sec}</h2>")
         for arq, titulo, _, leitura in grafs:
-            p.append(f"<div class='fig'><img alt='{html.escape(titulo)}' src='data:image/png;base64,{_img(pasta, arq)}'><p>{html.escape(leitura)}</p>{E.do_grafico_analise(arq)}</div>")
+            p.append(f"<div class='fig'><img alt='{html.escape(titulo)}' src='data:image/png;base64,{_img(pasta, arq)}'><p>{html.escape(leitura)}</p>{colunas.grafico(arq)}{E.do_grafico_analise(arq)}</div>")
         for _, nome, leg, n in tabs:
             p.append(f"<h3>{html.escape(leg)}</h3>" + E.bloco(E.ANALISE_TABELAS.get(nome)))
-            p.append(_tabela(R["tabelas"][nome], n, "Tabela"))
+            tab = R["tabelas"][nome]
+            if nome == "consistencia":
+                tab = tab.assign(colunas_utilizadas=tab["regra"].map(colunas_usadas.CONSISTENCIA))
+            p.append(_tabela(tab, n, "Tabela") + colunas.tabela(nome, n))
     p.append("<h2>Como ler</h2>" + "".join(f"<details><summary>{html.escape(t)}</summary><p>{html.escape(d)}</p></details>" for t, d in GLOSSARIO))
     p.append("<h2>Limites desta análise</h2><ul>"
              "<li>Associação não é causa: as regras e os V mostram o que anda junto na base, não o motivo.</li>"

@@ -11,13 +11,14 @@ from pathlib import Path
 import pandas as pd
 
 from esco_skills.core.paths import OUTPUT_DIR
+from esco_skills.vagas import escopo as escopo_mod
 from esco_skills.vagas.perfil import colunas as perfil_mod, eda, graficos, grao as grao_mod, qualidade, relatorio, selecao as sel_mod
 from esco_skills.vagas.catalogo import (CATALOGO, COL_CARGO, COL_CHAVE, COL_DESCRICAO, COL_NIVEL, COL_TITULO, ler_schema, tipo_base,
                        colunas_sem_decisao)
 from esco_skills.vagas.leitura import detectar_formato, ler_cabecalho
 
 SAIDA_PADRAO = OUTPUT_DIR / "perfil_vagas"
-COLS_CRUZAMENTO_FIXAS = [COL_CHAVE, COL_CARGO, COL_TITULO, COL_NIVEL, "nivel_normalizado", COL_DESCRICAO,
+COLS_CRUZAMENTO_FIXAS = [COL_CHAVE, COL_CARGO, COL_TITULO, COL_NIVEL, "nivel_normalizado", "carreira", COL_DESCRICAO,
                          "n_palavras_descricao", "idioma_descricao"]
 
 
@@ -36,6 +37,7 @@ class Config:
     min_palavras: int = 15
     lim_nulo: float = 0.95
     silencioso: bool = False
+    escopo: escopo_mod.Escopo | None = None    # None = todas as vagas (a CLI aplica o escopo por padrão)
     extras: dict = field(default_factory=dict)
 
     def log(self, msg: str) -> None:
@@ -73,10 +75,6 @@ def gerar_alertas(c: dict) -> list[str]:
         a.append(f"{vazias:.0%} das vagas têm descrição vazia, sem sentido ou curta demais (< {q['min_palavras']} palavras): "
                  "só o título/nível poderá ser usado nelas.")
     n = max(q["vagas"], 1)
-    estr = (q["idiomas"].get("en", 0) + q["idiomas"].get("es", 0)) / n
-    if estr > 0.03:
-        a.append(f"{estr:.0%} das descrições parecem estar em inglês/espanhol; o catálogo ESCO está em português "
-                 "(rode com --lang en para essas vagas ou traduza antes).")
     if (q["pct_vagas_com_descricao_repetida"] or 0) > 0.2:
         a.append(f"{q['pct_vagas_com_descricao_repetida']:.0%} das vagas compartilham a descrição com outra: "
                  "extraia skills uma vez por texto distinto.")
@@ -148,12 +146,26 @@ def executar(cfg: Config) -> dict:
 
     # 5. base deduplicada
     cfg.log("[5/8] Base deduplicada (1 linha por vaga, snapshot mais recente)...")
+    if cfg.escopo:    # colunas dos filtros entram mesmo que o perfil as tenha rebaixado
+        usar_escopo = [c for c in escopo_mod.COLUNAS_NECESSARIAS if c in colunas_arq]
+        usar = list(dict.fromkeys([*usar, *usar_escopo]))
     base, resumo_base = grao_mod.construir_base(arq, fmt, usar, tipos, cfg.chave, max(10_000, cfg.tamanho_bloco // 2),
                                                 cfg.nrows, prog("base"))
     base["n_snapshots"] = base[cfg.chave].astype(str).map(grao["_snaps_por_vaga"]).astype("Int64")
     base["n_linhas_origem"] = base[cfg.chave].astype(str).map(grao["_por_vaga"]).astype("Int64")
     sel = sel_mod.anexar_completude_base(sel, base)
     _gravar(sel, tab_dir / "selecao_colunas.csv")
+    avisos_escopo: list[str] = []
+    if cfg.escopo:
+        base, tabs_escopo, avisos_escopo = escopo_mod.aplicar(base, cfg.escopo)
+        usar = [c for c in usar if c in base.columns]
+        for nome, t in tabs_escopo.items():
+            _gravar(t, tab_dir / f"{nome}.csv")
+        f = tabs_escopo["escopo_funil"]["vagas"]
+        avisos_escopo.insert(0, f"Escopo do estudo aplicado: {f.iloc[-1]} de {f.iloc[0]} vagas (ver tabelas/escopo_*.csv).")
+        cfg.log("      " + avisos_escopo[0])
+        if base.empty:
+            raise ValueError(f"Nenhuma vaga no escopo. Veja {tab_dir / 'escopo_funil.csv'} e escopo_valores_flags.csv.")
     cfg.log(f"      {resumo_base['linhas_lidas']:,} linhas -> {resumo_base['vagas']:,} vagas".replace(",", "."))
 
     # 6. qualidade
@@ -188,13 +200,12 @@ def executar(cfg: Config) -> dict:
     cruz = base_out.loc[base_out["apta_cruzamento"], cols_cruz]
     _gravar(cruz, saida / "vagas_para_cruzamento.csv")
 
-    cmd = (f"uv run esco-vagas-csv {Path('output/perfil_vagas/vagas_para_cruzamento.csv')} "
-           f"--col-id {cfg.chave} --col-cargo {col_tit}")
-    ctx = {"arquivo": arq, "gerado_em": datetime.now().strftime("%d/%m/%Y %H:%M"), "cabecalho": cab, "grao": grao,
+    cmd = "uv run vagas-skills"
+    ctx = {"escopo": cfg.escopo is not None, "arquivo": arq, "gerado_em": datetime.now().strftime("%d/%m/%Y %H:%M"), "cabecalho": cab, "grao": grao,
            "selecao": sel, "perfil": perfil, "funil": funil, "qualidade": q, "titulos": cmp_tit, "col_titulo": col_tit,
            "col_titulo_motivo": motivo_tit, "repetidas": repetidas, "niveis_nao_rec": nao_rec, "consistencia": cons,
            "redundancias": red, "tabelas": tabs, "graficos": figs, "resumo_base": resumo_base, "comando_proximo": cmd}
-    ctx["alertas"] = gerar_alertas(ctx)
+    ctx["alertas"] = avisos_escopo + gerar_alertas(ctx)
     (saida / "relatorio.html").write_text(relatorio.montar(ctx), encoding="utf-8")
 
     resumo = {

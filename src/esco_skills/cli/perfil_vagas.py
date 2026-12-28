@@ -1,4 +1,4 @@
-"""Análise completa da tabela de vagas (144 colunas) antes do cruzamento com ESCO e currículo.
+"""Análise completa da tabela de vagas (144 colunas) antes do cruzamento com extração de skills.
 
     uv sync --extra analise                                   # 1ª vez (pandas + matplotlib)
     uv run esco-perfil-vagas input\\vagas.csv                 # análise completa
@@ -8,7 +8,7 @@
 O que faz: confere o cabeçalho contra o schema, perfila TODAS as colunas, descobre o grão (snapshots x
 candidatos), seleciona as colunas relevantes, reduz para 1 linha por vaga, mede a qualidade do texto,
 gera tabelas, gráficos e relatorio.html em output/perfil_vagas/, e grava vagas_para_cruzamento.csv
-(pronta para `esco-vagas-csv`).
+(pronta para `vagas-skills`).
 """
 from __future__ import annotations
 
@@ -37,6 +37,7 @@ def main() -> None:
     ap.add_argument("--min-palavras", type=int, default=15, help="mínimo de palavras para a descrição ser utilizável")
     ap.add_argument("--gerar-exemplo", type=Path, metavar="CSV", help="gera um CSV sintético com o schema e sai")
     ap.add_argument("--n-vagas", type=int, default=3000, help="nº de vagas do CSV sintético")
+    ap.add_argument("--sem-escopo", action="store_true", help="analisa todas as vagas, sem os filtros do estudo")
     args = ap.parse_args()
 
     if args.gerar_exemplo:
@@ -55,7 +56,8 @@ def main() -> None:
 
     if not args.arquivo.exists():
         sys.exit(f"Arquivo não encontrado: {args.arquivo}\n(salve o CSV da tabela em input\\vagas.csv ou passe o caminho)")
-    cfg = Config(arquivo=args.arquivo, saida=args.saida or SAIDA_PADRAO, schema=args.schema, sep=args.sep,
+    from esco_skills.vagas.escopo import Escopo
+    cfg = Config(escopo=None if args.sem_escopo else Escopo(), arquivo=args.arquivo, saida=args.saida or SAIDA_PADRAO, schema=args.schema, sep=args.sep,
                  encoding=args.encoding, chave=args.chave, nivel_selecao=args.nivel_selecao,
                  perfil_completo=not args.rapido, nrows=args.nrows, tamanho_bloco=args.bloco,
                  min_palavras=args.min_palavras)

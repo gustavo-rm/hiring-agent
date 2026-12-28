@@ -1,1 +1,1 @@
-"""Skills de vagas e ocupações × currículo com a taxonomia ESCO."""
+"""Análise da tabela de vagas e extração de skills por LLM."""

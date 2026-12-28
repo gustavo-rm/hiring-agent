@@ -1,6 +1,6 @@
 """Catálogo curado das 144 colunas da tabela de vagas.
 
-Cada coluna recebe uma decisão explícita (papel no cruzamento com ESCO/currículo) baseada no
+Cada coluna recebe uma decisão explícita (papel na análise e na extração de skills) baseada no
 NOME e no TIPO — o perfil dos dados (`perfil.py`) confirma ou rebaixa a decisão depois.
 
 Prioridade
@@ -64,7 +64,7 @@ _BASE: list[tuple[str, str, str, int, str]] = [
     ("itau_vaga_efetiva", "escopo", "filtro", 2, "vaga efetiva x outros vínculos"),
     ("valor_minimo_contratacao", "remuneracao", "metrica", 2, "faixa salarial: apoia nível; não entra no matching"),
     ("valor_maximo_contratacao", "remuneracao", "metrica", 2, "faixa salarial: apoia nível; não entra no matching"),
-    ("descricao_vaga", "texto", "texto", 1, "TEXTO PRINCIPAL: de onde saem as skills ESCO"),
+    ("descricao_vaga", "texto", "texto", 1, "TEXTO PRINCIPAL: de onde saem as skills (LLM)"),
     ("data_criacao_vaga", "prazo", "metrica", 2, "série temporal e tempo de preenchimento"),
     ("dt_inclusao_registro", "snapshot", "snapshot", 2, "desempata snapshots no mesmo dia"),
     ("dt_primeira_aprov", "prazo", "metrica", 3, "marco do fluxo de aprovação"),
@@ -82,8 +82,8 @@ _BASE: list[tuple[str, str, str, int, str]] = [
     ("recrutamento_externo", "escopo", "filtro", 2, "vaga aberta ao mercado"),
     # --- cargo e nível (texto de matching)
     ("codigo_cargo_vaga", "cargo", "nivel", 2, "código do cargo: join com taxonomia interna"),
-    ("descricao_cargo_vaga", "cargo", "texto", 1, "cargo: casamento com ocupação ESCO"),
-    ("nome_titulo_vaga", "cargo", "texto", 1, "título da vaga: casamento com ocupação ESCO"),
+    ("descricao_cargo_vaga", "cargo", "texto", 1, "cargo: identifica a carreira"),
+    ("nome_titulo_vaga", "cargo", "texto", 1, "título da vaga: identifica a carreira"),
     ("codigo_nivel_cargo_vaga", "cargo", "nivel", 2, "código do nível"),
     ("descricao_nivel_cargo", "cargo", "nivel", 1, "nível/senioridade: compara com o currículo"),
     ("complexidade_categoria", "cargo", "nivel", 2, "complexidade da vaga: proxy de senioridade"),
@@ -106,7 +106,7 @@ _BASE: list[tuple[str, str, str, int, str]] = [
     ("funcional_recrutador_hub", "pessoa", "pii", 9, "matrícula do recrutador: dado pessoal"),
     ("nome_gerencia_responsavel_hub", "organizacao", "contexto", 3, "gerência responsável (validar se não é nome de pessoa)"),
     ("nome_pessoa_indicacao_vaga_hub", "pessoa", "pii", 9, "nome de pessoa que indicou: dado pessoal"),
-    ("indicador_vaga_indicacao_hub", "escopo", "segmentacao", 3, "vaga de indicação sim/não"),
+    ("indicador_vaga_indicacao_hub", "escopo", "filtro", 2, "vagas com indicação ficam fora do escopo"),
     ("codigo_identificacao_perfil_vaga_hub", "cargo", "chave", 3, "código do perfil"),
     ("nome_perfil_vaga_hub", "cargo", "texto", 2, "perfil da vaga: texto curto que reforça o título"),
     ("codigo_identificacao_ponto_atencao_vaga_hub", "status", "descartar", 9, "código técnico"),

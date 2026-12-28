@@ -10,8 +10,8 @@ PII = ["aprovada_por", "cancelada_por", "id_candidato", "parceiro_1", "parceiro_
        "funcional_recrutador_hub", "nome_pessoa_indicacao_vaga_hub"]
 
 
-def test_colunas_usadas_sao_as_45_do_catalogo():
-    assert len(C.COLUNAS_USADAS) == 45 and len(set(C.COLUNAS_USADAS)) == 45
+def test_colunas_usadas_sao_as_46_do_catalogo():
+    assert len(C.COLUNAS_USADAS) == 46 and len(set(C.COLUNAS_USADAS)) == 46
     esperado = {c.nome for c in catalogo.CATALOGO.values() if c.prioridade <= catalogo.RECOMENDADA and c.uso != "pii"}
     assert set(C.COLUNAS_USADAS) == esperado
     assert C.CHAVE in C.COLUNAS_USADAS

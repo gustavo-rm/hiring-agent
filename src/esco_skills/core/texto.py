@@ -21,6 +21,9 @@ _SUFFIXES = sorted(
 
 
 def normalize(text: str) -> str:
+    """Minúsculas e sem acentos. Valor que não é texto (ex.: NaN de célula vazia no pandas) vira ""."""
+    if not isinstance(text, str):
+        return ""
     t = unicodedata.normalize("NFKD", text.lower())
     return "".join(c for c in t if not unicodedata.combining(c))
 
